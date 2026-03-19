@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>engx — Local Developer Control Plane</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500;700&family=Geist:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --ink:#0f0f0f;
+  --ink2:#3a3a3a;
+  --ink3:#6b6b6b;
+  --ink4:#9b9b9b;
+  --paper:#fafaf8;
+  --paper2:#f2f1ee;
+  --paper3:#e8e7e3;
+  --line:#e2e1dd;
+  --line2:#cccbc7;
+  --green:#16a34a;
+  --green-bg:#f0fdf4;
+  --green-border:#bbf7d0;
+  --blue:#1d4ed8;
+  --blue-bg:#eff6ff;
+  --amber:#b45309;
+  --amber-bg:#fffbeb;
+  --red:#dc2626;
+  --mono:'Geist Mono',monospace;
+  --serif:'Instrument Serif',Georgia,serif;
+  --sans:'Geist','DM Sans',system-ui,sans-serif;
+}
+
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;overflow-x:hidden}
+
+/* ── GRID TEXTURE ── */
+body::before{
+  content:'';
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background-image:
+    linear-gradient(var(--line) 1px,transparent 1px),
+    linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:32px 32px;
+  opacity:0.4;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2.5rem;height:60px;
+  background:rgba(250,250,248,0.88);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+}
+.nav-brand{display:flex;align-items:center;gap:10px}
+.nav-logo{
+  font-family:var(--mono);font-size:18px;font-weight:700;
+  color:var(--ink);letter-spacing:-0.04em;
+}
+.nav-version{
+  font-family:var(--mono);font-size:10px;
+  background:var(--green-bg);color:var(--green);
+  border:1px solid var(--green-border);
+  padding:2px 8px;border-radius:20px;
+  letter-spacing:0.04em;
+}
+.nav-links{display:flex;gap:2rem}
+.nav-links a{font-size:14px;color:var(--ink3);text-decoration:none;font-weight:400;transition:color .15s}
+.nav-links a:hover{color:var(--ink)}
+.nav-actions{display:flex;align-items:center;gap:12px}
+.btn-ghost{
+  font-size:14px;color:var(--ink2);text-decoration:none;
+  padding:7px 16px;border:1px solid var(--line2);border-radius:8px;
+  background:transparent;cursor:pointer;font-family:var(--sans);
+  transition:background .15s,border-color .15s;
+}
+.btn-ghost:hover{background:var(--paper2);border-color:var(--line2)}
+.btn-primary{
+  font-size:14px;font-weight:500;color:#fff;text-decoration:none;
+  padding:7px 18px;border-radius:8px;
+  background:var(--ink);border:none;cursor:pointer;font-family:var(--sans);
+  transition:background .15s,transform .1s;
+}
+.btn-primary:hover{background:#222}
+.btn-primary:active{transform:scale(0.98)}
+
+/* ── HERO ── */
+.hero{
+  position:relative;z-index:1;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:8rem 2rem 5rem;
+  text-align:center;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:12px;color:var(--ink3);
+  border:1px solid var(--line2);border-radius:20px;
+  padding:5px 14px;background:white;
+  margin-bottom:2.5rem;
+  animation:fadeUp .5s ease both;
+}
+.hero-eyebrow-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.2)}}
+
+.hero h1{
+  font-family:var(--serif);
+  font-size:clamp(3.5rem,8vw,7rem);
+  font-weight:400;
+  line-height:1.02;
+  letter-spacing:-0.02em;
+  color:var(--ink);
+  max-width:900px;
+  margin-bottom:1.75rem;
+  animation:fadeUp .6s .1s ease both;
+}
+.hero h1 em{
+  font-style:italic;color:var(--ink3);
+}
+.hero-sub{
+  font-size:1.1rem;color:var(--ink3);font-weight:300;
+  max-width:540px;line-height:1.7;
+  margin-bottom:3rem;
+  animation:fadeUp .6s .2s ease both;
+}
+.hero-actions{
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  animation:fadeUp .6s .3s ease both;
+}
+.install-row{
+  display:flex;align-items:center;
+  background:white;border:1px solid var(--line2);border-radius:10px;
+  overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);
+  width:480px;max-width:100%;
+}
+.install-dollar{
+  font-family:var(--mono);font-size:13px;color:var(--ink4);
+  padding:0 14px;border-right:1px solid var(--line);
+  height:50px;display:flex;align-items:center;
+  background:var(--paper2);
+}
+.install-text{
+  font-family:var(--mono);font-size:13px;color:var(--ink2);
+  padding:0 16px;flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.install-copy{
+  font-family:var(--mono);font-size:11px;color:var(--ink3);
+  padding:0 16px;border-left:1px solid var(--line);
+  height:100%;background:none;border:none;border-left:1px solid var(--line);
+  cursor:pointer;transition:color .15s,background .15s;white-space:nowrap;
+}
+.install-copy:hover{color:var(--ink);background:var(--paper2)}
+.hero-note{font-family:var(--mono);font-size:11px;color:var(--ink4)}
+.hero-note a{color:var(--blue);text-decoration:none}
+
+/* ── SOCIAL PROOF TICKER ── */
+.ticker{
+  position:relative;z-index:1;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:white;
+  padding:1rem 0;overflow:hidden;
+}
+.ticker-track{
+  display:flex;gap:3rem;white-space:nowrap;
+  animation:ticker 30s linear infinite;
+  width:max-content;
+}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker-item{
+  font-family:var(--mono);font-size:12px;color:var(--ink4);
+  display:flex;align-items:center;gap:8px;
+}
+.ticker-item span{color:var(--ink2)}
+
+/* ── SECTIONS ── */
+section{position:relative;z-index:1;padding:7rem 2rem}
+.container{max-width:1120px;margin:0 auto}
+.section-kicker{
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink4);
+  margin-bottom:.75rem;
+}
+.section-h2{
+  font-family:var(--serif);
+  font-size:clamp(2rem,4vw,3.2rem);
+  font-weight:400;line-height:1.1;
+  letter-spacing:-.02em;
+  color:var(--ink);margin-bottom:1rem;
+}
+.section-h2 em{font-style:italic;color:var(--ink3)}
+.section-lead{font-size:1rem;color:var(--ink3);max-width:520px;font-weight:300;margin-bottom:3.5rem}
+
+/* ── ARCHITECTURE ── */
+.arch-canvas{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1px;
+  background:var(--line);
+  border:1px solid var(--line);
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:0 1px 3px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.06);
+}
+.arch-card{
+  background:white;padding:2rem;
+  transition:background .15s;
+}
+.arch-card:hover{background:var(--paper)}
+.arch-card-wide{grid-column:1/-1;background:var(--paper)}
+.arch-layer-tag{
+  font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  display:inline-block;padding:3px 10px;border-radius:20px;margin-bottom:.75rem;
+}
+.lt-control{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.lt-knowledge{background:var(--blue-bg);color:var(--blue);border:1px solid #bfdbfe}
+.lt-execution{background:var(--amber-bg);color:var(--amber);border:1px solid #fde68a}
+.lt-observer{background:#fdf4ff;color:#7e22ce;border:1px solid #e9d5ff}
+.lt-lib{background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd}
+.arch-service-name{
+  font-family:var(--mono);font-size:1.1rem;font-weight:700;
+  color:var(--ink);letter-spacing:-.03em;margin-bottom:.25rem;
+  display:flex;align-items:baseline;justify-content:space-between;
+}
+.arch-port{font-size:11px;color:var(--ink4);font-weight:400;font-family:var(--mono)}
+.arch-desc{font-size:13px;color:var(--ink3);margin-top:.5rem;font-weight:300;line-height:1.6}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:1rem}
+.ctag{
+  font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:4px;
+  background:var(--paper2);color:var(--ink3);border:1px solid var(--line);
+}
+
+/* ── OBSERVER ROW ── */
+.obs-row{
+  display:grid;grid-template-columns:repeat(5,1fr);
+  gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  margin-top:1px;
+}
+.obs-card{background:white;padding:1.5rem;transition:background .15s}
+.obs-card:hover{background:var(--paper)}
+.obs-name{font-family:var(--mono);font-size:14px;font-weight:700;color:#7e22ce;margin-bottom:3px}
+.obs-port{font-family:var(--mono);font-size:10px;color:var(--ink4);margin-bottom:.6rem}
+.obs-desc{font-size:12px;color:var(--ink3);line-height:1.5}
+
+/* ── HOW IT WORKS ── */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.step{
+  padding:2rem;border:1px solid var(--line);border-radius:12px;
+  background:white;position:relative;
+  transition:box-shadow .2s,transform .2s;
+}
+.step:hover{box-shadow:0 4px 16px rgba(0,0,0,.08);transform:translateY(-2px)}
+.step-num{
+  font-family:var(--mono);font-size:11px;color:var(--ink4);
+  margin-bottom:1.25rem;letter-spacing:.06em;
+}
+.step-title{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--ink);margin-bottom:.6rem}
+.step-desc{font-size:13px;color:var(--ink3);line-height:1.6;font-weight:300}
+.step-code{
+  margin-top:1rem;font-family:var(--mono);font-size:11px;
+  background:var(--paper2);border:1px solid var(--line);border-radius:6px;
+  padding:.6rem .75rem;color:var(--green);
+}
+
+/* ── TERMINAL ── */
+.terminal-wrap{
+  background:var(--ink);border-radius:14px;overflow:hidden;
+  box-shadow:0 8px 32px rgba(0,0,0,.2),0 2px 8px rgba(0,0,0,.15);
+}
+.term-bar{
+  display:flex;align-items:center;gap:6px;
+  padding:12px 18px;background:#1a1a1a;border-bottom:1px solid #2a2a2a;
+}
+.tdot{width:11px;height:11px;border-radius:50%}
+.tdot.r{background:#ff5f57}.tdot.y{background:#ffbd2e}.tdot.g{background:#28c840}
+.term-title{font-family:var(--mono);font-size:11px;color:#555;margin-left:10px}
+.term-body{padding:1.5rem 1.75rem;font-family:var(--mono);font-size:13px;line-height:2.1}
+.tp{color:#4ade80}.tc{color:#93c5fd}.ta{color:#fbbf24}.ts{color:#5eead4}
+.tm{color:#555}.tk{color:#e8e8e8}.te{color:#f87171}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.cursor{display:inline-block;width:8px;height:14px;background:#4ade80;vertical-align:middle;animation:blink 1.1s step-end infinite;margin-left:2px}
+
+/* ── CLI TABLE ── */
+.cli-wrap{
+  background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  box-shadow:0 1px 3px rgba(0,0,0,.04);
+}
+.cli-search-row{
+  display:flex;align-items:center;gap:12px;
+  padding:1rem 1.25rem;border-bottom:1px solid var(--line);
+  background:var(--paper);
+}
+.cli-search{
+  flex:1;font-family:var(--mono);font-size:13px;
+  border:1px solid var(--line2);border-radius:7px;padding:7px 12px;
+  background:white;color:var(--ink);outline:none;
+  transition:border-color .15s;
+}
+.cli-search:focus{border-color:var(--ink2)}
+.cli-table{width:100%;border-collapse:collapse}
+.cli-table th{
+  font-family:var(--mono);font-size:11px;color:var(--ink4);text-align:left;
+  padding:.75rem 1.25rem;border-bottom:1px solid var(--line);
+  background:var(--paper2);letter-spacing:.06em;text-transform:uppercase;font-weight:400;
+}
+.cli-table td{
+  padding:.85rem 1.25rem;border-bottom:1px solid var(--line);
+  vertical-align:top;font-size:13px;
+}
+.cli-table tr:last-child td{border-bottom:none}
+.cli-table tr:hover td{background:var(--paper)}
+.cli-cmd{font-family:var(--mono);color:var(--green);font-size:13px;white-space:nowrap}
+.cli-desc{color:var(--ink3);line-height:1.5}
+.cli-badge{
+  font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:4px;
+  display:inline-block;margin-left:6px;vertical-align:middle;
+}
+.badge-new{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.badge-safe{background:var(--blue-bg);color:var(--blue);border:1px solid #bfdbfe}
+
+/* ── ADR BROWSER ── */
+.adr-filter-row{display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap}
+.adr-filter-btn{
+  font-family:var(--mono);font-size:11px;padding:5px 14px;
+  border:1px solid var(--line2);border-radius:20px;background:white;
+  cursor:pointer;color:var(--ink3);transition:all .15s;
+}
+.adr-filter-btn.active,.adr-filter-btn:hover{background:var(--ink);color:white;border-color:var(--ink)}
+.adr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.adr-card{
+  background:white;border:1px solid var(--line);border-radius:10px;padding:1.5rem;
+  transition:box-shadow .2s,border-color .2s;cursor:default;
+}
+.adr-card:hover{box-shadow:0 4px 12px rgba(0,0,0,.07);border-color:var(--line2)}
+.adr-card[data-hidden]{display:none}
+.adr-num{font-family:var(--mono);font-size:10px;color:var(--ink4);margin-bottom:4px;letter-spacing:.04em}
+.adr-title{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--ink);margin-bottom:.4rem}
+.adr-scope{font-size:12px;color:var(--ink3);line-height:1.5}
+.adr-cat{
+  font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:20px;
+  display:inline-block;margin-top:.75rem;
+}
+.cat-foundation{background:var(--paper2);color:var(--ink3);border:1px solid var(--line)}
+.cat-distribution{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.cat-lifecycle{background:var(--blue-bg);color:var(--blue);border:1px solid #bfdbfe}
+.cat-governance{background:#fdf4ff;color:#7e22ce;border:1px solid #e9d5ff}
+.cat-library{background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd}
+.cat-execution{background:var(--amber-bg);color:var(--amber);border:1px solid #fde68a}
+
+/* ── FEEDBACK ── */
+.feedback-shell{
+  background:white;border:1px solid var(--line);border-radius:16px;
+  overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);
+}
+.feedback-header{
+  padding:2rem 2.5rem 1.5rem;border-bottom:1px solid var(--line);
+  background:var(--paper);
+}
+.feedback-header h3{font-family:var(--serif);font-size:1.5rem;font-weight:400;color:var(--ink);margin-bottom:.25rem}
+.feedback-header p{font-size:14px;color:var(--ink3);font-weight:300}
+.feedback-body{padding:2rem 2.5rem}
+.feedback-votes{display:flex;gap:1rem;margin-bottom:2rem;flex-wrap:wrap}
+.vote-card{
+  flex:1;min-width:160px;
+  padding:1.25rem;border:1.5px solid var(--line);border-radius:10px;
+  cursor:pointer;text-align:center;transition:all .2s;background:white;
+}
+.vote-card:hover{border-color:var(--line2);background:var(--paper)}
+.vote-card.selected{border-color:var(--ink);background:var(--paper)}
+.vote-icon{font-size:1.75rem;margin-bottom:.4rem}
+.vote-label{font-family:var(--mono);font-size:12px;color:var(--ink2)}
+.vote-count{font-family:var(--mono);font-size:11px;color:var(--ink4);margin-top:3px}
+.feedback-row{margin-bottom:1.25rem}
+.feedback-label{font-family:var(--mono);font-size:11px;color:var(--ink3);margin-bottom:.5rem;display:block;letter-spacing:.04em;text-transform:uppercase}
+.feedback-select,.feedback-textarea{
+  width:100%;font-family:var(--sans);font-size:14px;
+  border:1px solid var(--line2);border-radius:8px;padding:10px 14px;
+  background:white;color:var(--ink);outline:none;
+  transition:border-color .15s;
+}
+.feedback-select:focus,.feedback-textarea:focus{border-color:var(--ink2)}
+.feedback-textarea{resize:vertical;min-height:100px;line-height:1.6}
+.feedback-submit{
+  width:100%;padding:12px;
+  background:var(--ink);color:white;border:none;border-radius:8px;
+  font-family:var(--sans);font-size:15px;font-weight:500;cursor:pointer;
+  transition:background .15s,transform .1s;margin-top:.5rem;
+}
+.feedback-submit:hover{background:#222}
+.feedback-submit:active{transform:scale(0.99)}
+.feedback-success{
+  text-align:center;padding:3rem;display:none;
+}
+.feedback-success-icon{font-size:2.5rem;margin-bottom:1rem}
+.feedback-success h4{font-family:var(--serif);font-size:1.3rem;color:var(--ink);margin-bottom:.5rem}
+.feedback-success p{font-size:14px;color:var(--ink3)}
+.recent-feedback{
+  border-top:1px solid var(--line);padding:1.5rem 2.5rem;
+}
+.rf-label{font-family:var(--mono);font-size:10px;color:var(--ink4);letter-spacing:.08em;text-transform:uppercase;margin-bottom:1rem}
+.rf-item{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:.75rem 0;border-bottom:1px solid var(--line);
+}
+.rf-item:last-child{border-bottom:none}
+.rf-avatar{
+  width:28px;height:28px;border-radius:50%;flex-shrink:0;
+  background:var(--paper2);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:10px;color:var(--ink3);
+}
+.rf-text{font-size:13px;color:var(--ink2);line-height:1.5}
+.rf-meta{font-family:var(--mono);font-size:10px;color:var(--ink4);margin-top:3px}
+
+/* ── RULES ── */
+.rules-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;
+}
+.rule-item{
+  background:white;padding:1.25rem 1.5rem;
+  display:flex;align-items:flex-start;gap:1rem;
+  transition:background .15s;
+}
+.rule-item:hover{background:var(--paper)}
+.rule-n{
+  font-family:var(--mono);font-size:11px;color:var(--ink4);
+  min-width:28px;padding-top:2px;flex-shrink:0;
+}
+.rule-text{font-size:14px;color:var(--ink2);line-height:1.5}
+
+/* ── FOOTER ── */
+footer{
+  position:relative;z-index:1;
+  border-top:1px solid var(--line);padding:4rem 2.5rem 3rem;
+  background:white;
+}
+.footer-inner{max-width:1120px;margin:0 auto}
+.footer-top{display:flex;justify-content:space-between;align-items:flex-start;gap:3rem;margin-bottom:3rem;flex-wrap:wrap}
+.footer-brand .fl{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--ink);letter-spacing:-.04em}
+.footer-brand p{font-size:13px;color:var(--ink4);margin-top:.5rem;font-weight:300}
+.footer-cols{display:flex;gap:4rem}
+.footer-col h4{font-family:var(--mono);font-size:11px;color:var(--ink4);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.75rem}
+.footer-col a{display:block;font-size:14px;color:var(--ink3);text-decoration:none;margin-bottom:.5rem;transition:color .15s}
+.footer-col a:hover{color:var(--ink)}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:2rem;border-top:1px solid var(--line);flex-wrap:wrap;gap:1rem}
+.footer-bottom p{font-family:var(--mono);font-size:11px;color:var(--ink4)}
+.footer-badge{font-family:var(--mono);font-size:11px;background:var(--paper2);border:1px solid var(--line);border-radius:20px;padding:4px 12px;color:var(--ink3)}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.fade-in{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.fade-in.visible{opacity:1;transform:none}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .nav-links{display:none}
+  .arch-canvas{grid-template-columns:1fr}
+  .arch-card-wide{grid-column:1}
+  .obs-row{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr}
+  .adr-grid{grid-template-columns:1fr 1fr}
+  .rules-grid{grid-template-columns:1fr}
+  .footer-cols{gap:2rem}
+  .install-row{width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">engx</div>
+    <div class="nav-version">v1.6.1</div>
+  </div>
+  <div class="nav-links">
+    <a href="#architecture">Architecture</a>
+    <a href="#how-it-works">How it works</a>
+    <a href="#cli">CLI</a>
+    <a href="#decisions">ADRs</a>
+    <a href="#feedback">Feedback</a>
+  </div>
+  <div class="nav-actions">
+    <a class="btn-ghost" href="https://github.com/Harshmaury/Nexus">GitHub</a>
+    <a class="btn-primary" href="#install">Install</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">
+    <div class="hero-eyebrow-dot"></div>
+    v1.6.1 stable · 10 services · 31 ADRs
+  </div>
+  <h1>Your machine.<br><em>Fully orchestrated.</em></h1>
+  <p class="hero-sub">engx is a local developer control plane — one daemon, one CLI, ten services that register, start, monitor, and recover themselves without you watching.</p>
+  <div class="hero-actions" id="install">
+    <div class="install-row">
+      <div class="install-dollar">$</div>
+      <div class="install-text" id="icmd">curl -fsSL https://get.engx.dev/install.sh | bash</div>
+      <button class="install-copy" onclick="copyCmd()">copy</button>
+    </div>
+    <div class="hero-note">Linux &amp; macOS · Go 1.25 · No root required · <a href="https://github.com/Harshmaury/Nexus/releases">releases ↗</a></div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track" id="ticker">
+    <div class="ticker-item">Nexus <span>:8080</span> registry + lifecycle</div>
+    <div class="ticker-item">Atlas <span>:8081</span> workspace knowledge</div>
+    <div class="ticker-item">Forge <span>:8082</span> build + run + deploy</div>
+    <div class="ticker-item">Metrics <span>:8083</span> signal aggregator</div>
+    <div class="ticker-item">Navigator <span>:8084</span> dependency graph</div>
+    <div class="ticker-item">Guardian <span>:8085</span> policy findings</div>
+    <div class="ticker-item">Observer <span>:8086</span> trace assembler</div>
+    <div class="ticker-item">Sentinel <span>:8087</span> AI health synthesis</div>
+    <div class="ticker-item">Canon <span>—</span> shared types library</div>
+    <div class="ticker-item">ZP <span>—</span> packaging tool</div>
+    <!-- duplicate for seamless loop -->
+    <div class="ticker-item">Nexus <span>:8080</span> registry + lifecycle</div>
+    <div class="ticker-item">Atlas <span>:8081</span> workspace knowledge</div>
+    <div class="ticker-item">Forge <span>:8082</span> build + run + deploy</div>
+    <div class="ticker-item">Metrics <span>:8083</span> signal aggregator</div>
+    <div class="ticker-item">Navigator <span>:8084</span> dependency graph</div>
+    <div class="ticker-item">Guardian <span>:8085</span> policy findings</div>
+    <div class="ticker-item">Observer <span>:8086</span> trace assembler</div>
+    <div class="ticker-item">Sentinel <span>:8087</span> AI health synthesis</div>
+    <div class="ticker-item">Canon <span>—</span> shared types library</div>
+    <div class="ticker-item">ZP <span>—</span> packaging tool</div>
+  </div>
+</div>
+
+<!-- ARCHITECTURE -->
+<section id="architecture">
+  <div class="container">
+    <div class="section-kicker fade-in">// architecture</div>
+    <h2 class="section-h2 fade-in">Three layers.<br><em>One control plane.</em></h2>
+    <p class="section-lead fade-in">Every service has a single responsibility. HTTP/JSON on localhost only — no gRPC, no message queues, no shared memory.</p>
+
+    <div class="arch-canvas fade-in">
+      <div class="arch-card arch-card-wide">
+        <span class="arch-layer-tag lt-control">control layer</span>
+        <div class="arch-service-name">Nexus <span class="arch-port">:8080</span></div>
+        <div class="arch-desc">The sole canonical project registry and filesystem observer. Every project lifecycle action flows through Nexus — it is the only component with write authority. engxd runs as a user-level system service (launchd / systemd), auto-starts at login, and restarts on crash without operator intervention.</div>
+        <div class="tag-row">
+          <span class="ctag">project registry</span>
+          <span class="ctag">lifecycle manager</span>
+          <span class="ctag">SSE event stream</span>
+          <span class="ctag">drop intelligence</span>
+          <span class="ctag">fail count reset</span>
+          <span class="ctag">service registration API</span>
+        </div>
+      </div>
+      <div class="arch-card">
+        <span class="arch-layer-tag lt-knowledge">knowledge layer</span>
+        <div class="arch-service-name">Atlas <span class="arch-port">:8081</span></div>
+        <div class="arch-desc">Indexes the workspace via <code style="font-family:var(--mono);font-size:12px">nexus.yaml</code>, builds a verified capability graph, detects conflicts, and feeds it to Forge for pre-flight checks before any execution.</div>
+        <div class="tag-row">
+          <span class="ctag">capability graph</span>
+          <span class="ctag">project indexer</span>
+          <span class="ctag">conflict detector</span>
+        </div>
+      </div>
+      <div class="arch-card">
+        <span class="arch-layer-tag lt-execution">execution layer</span>
+        <div class="arch-service-name">Forge <span class="arch-port">:8082</span></div>
+        <div class="arch-desc">Builds, runs, and deploys. Every input becomes a Command before the executor sees it. Supports event-driven and cron triggers. Maintains execution history with X-Trace-ID correlation.</div>
+        <div class="tag-row">
+          <span class="ctag">build + run</span>
+          <span class="ctag">cron triggers</span>
+          <span class="ctag">preflight check</span>
+          <span class="ctag">execution history</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- OBSERVERS -->
+    <div style="margin-top:1px" class="fade-in">
+      <div class="obs-row">
+        <div class="obs-card">
+          <div class="obs-name">Metrics</div>
+          <div class="obs-port">:8083 · observer</div>
+          <div class="obs-desc">Aggregates platform signals — event counts, rates, service health over time.</div>
+        </div>
+        <div class="obs-card">
+          <div class="obs-name">Navigator</div>
+          <div class="obs-port">:8084 · observer</div>
+          <div class="obs-desc">Maps dependency graph. Traces service relationships and propagation paths.</div>
+        </div>
+        <div class="obs-card">
+          <div class="obs-name">Guardian</div>
+          <div class="obs-port">:8085 · observer</div>
+          <div class="obs-desc">Policy findings. Five rules, real-time compliance across all services.</div>
+        </div>
+        <div class="obs-card">
+          <div class="obs-name">Observer</div>
+          <div class="obs-port">:8086 · observer</div>
+          <div class="obs-desc">Assembles distributed traces. Correlates events by X-Trace-ID across services.</div>
+        </div>
+        <div class="obs-card">
+          <div class="obs-name">Sentinel</div>
+          <div class="obs-port">:8087 · observer</div>
+          <div class="obs-desc">AI health synthesis + autonomous recovery actuator. 5-min cooldown, 3 attempts/hour, then escalates.</div>
+        </div>
+      </div>
+      <div style="margin-top:1px;display:flex;gap:1px">
+        <div style="flex:1;background:white;border:1px solid var(--line);border-radius:10px;padding:1.25rem 1.5rem">
+          <span class="arch-layer-tag lt-lib" style="margin-bottom:.5rem">shared library</span>
+          <div style="font-family:var(--mono);font-size:14px;font-weight:700;color:var(--ink);margin-bottom:.3rem">Canon</div>
+          <div style="font-size:13px;color:var(--ink3)">One module for all header constants, event types, component names. Import once, never redefine. <code style="font-family:var(--mono);font-size:11px;color:var(--blue)">identity.ServiceTokenHeader</code> · <code style="font-family:var(--mono);font-size:11px;color:var(--blue)">identity.TraceIDHeader</code></div>
+        </div>
+        <div style="flex:1;background:white;border:1px solid var(--line);border-radius:10px;padding:1.25rem 1.5rem">
+          <span class="arch-layer-tag lt-lib" style="margin-bottom:.5rem">tool</span>
+          <div style="font-family:var(--mono);font-size:14px;font-weight:700;color:var(--ink);margin-bottom:.3rem">ZP</div>
+          <div style="font-size:13px;color:var(--ink3)">Developer packaging tool. Builds platform ZIPs from <code style="font-family:var(--mono);font-size:11px">nexus.yaml</code> manifests. Enforces the delivery naming convention across all service repos.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works" style="background:var(--paper2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="container">
+    <div class="section-kicker fade-in">// how it works</div>
+    <h2 class="section-h2 fade-in">Zero to running<br><em>in under 2 minutes.</em></h2>
+    <p class="section-lead fade-in">Install once. Register your projects. The platform handles the rest.</p>
+
+    <div class="steps fade-in" style="margin-bottom:3.5rem">
+      <div class="step">
+        <div class="step-num">01 — INSTALL</div>
+        <div class="step-title">curl | bash</div>
+        <div class="step-desc">Detects your OS and arch, downloads the right tarball, verifies SHA256, extracts three binaries to ~/bin/, and registers engxd as a system service. No root. Starts automatically on next login.</div>
+        <div class="step-code">curl -fsSL https://get.engx.dev/install.sh | bash</div>
+      </div>
+      <div class="step">
+        <div class="step-num">02 — REGISTER</div>
+        <div class="step-title">engx init</div>
+        <div class="step-desc">Run in any project directory. Detects Go/Node/Python/Rust/dotnet, guesses the type and entry point, generates <code style="font-family:var(--mono);font-size:11px">.nexus.yaml</code>, and optionally registers in one shot.</div>
+        <div class="step-code">engx init --register</div>
+      </div>
+      <div class="step">
+        <div class="step-num">03 — START</div>
+        <div class="step-title">engx platform start</div>
+        <div class="step-desc">Resets fail counts, queues all registered services, starts them in dependency order via the engxa agent. Never start without reset — it's Rule 12.</div>
+        <div class="step-code">engx platform start</div>
+      </div>
+      <div class="step">
+        <div class="step-num">04 — BUILD</div>
+        <div class="step-title">Forge with preflight</div>
+        <div class="step-desc">Forge pre-flights against Atlas's verified graph before executing. Every command gets a trace ID. Execution history is queryable. Cron and event triggers fire automatically.</div>
+        <div class="step-code">engx build my-api --path ./my-api</div>
+      </div>
+      <div class="step">
+        <div class="step-num">05 — OBSERVE</div>
+        <div class="step-title">Five observers</div>
+        <div class="step-desc">Metrics, Navigator, Guardian, Observer, Sentinel — all consume the Nexus SSE stream continuously. Strictly read-only. Sentinel synthesises health with AI reasoning on demand.</div>
+        <div class="step-code">engx doctor</div>
+      </div>
+      <div class="step">
+        <div class="step-num">06 — RECOVER</div>
+        <div class="step-title">Sentinel Actuator</div>
+        <div class="step-desc">Detects services stuck in maintenance state and restarts them automatically. 5-minute cooldown, 3 attempts per hour maximum. Raises a Guardian finding and stops acting if limit is hit.</div>
+        <div class="step-code">engx services reset &lt;id&gt;</div>
+      </div>
+    </div>
+
+    <!-- TERMINAL -->
+    <div class="terminal-wrap fade-in">
+      <div class="term-bar">
+        <div class="tdot r"></div><div class="tdot y"></div><div class="tdot g"></div>
+        <div class="term-title">engx — typical dev session</div>
+      </div>
+      <div class="term-body">
+        <div><span class="tp">$ </span><span class="tc">engx doctor</span></div>
+        <div><span class="tm">  ✓ nexus      reachable  :8080</span></div>
+        <div><span class="tm">  ✓ atlas      reachable  :8081</span></div>
+        <div><span class="tm">  ✓ forge      reachable  :8082</span></div>
+        <div><span class="tm">  ✓ db-integrity    ok · binary-versions  matched · port-conflicts  none</span></div>
+        <div>&nbsp;</div>
+        <div><span class="tp">$ </span><span class="tc">engx init --register</span></div>
+        <div><span class="ts">  ✓ detected:  go / platform-daemon → cmd/engxd/</span></div>
+        <div><span class="ts">  ✓ .nexus.yaml written</span></div>
+        <div><span class="ts">  ✓ registered: nexus (go / platform-daemon)</span></div>
+        <div>&nbsp;</div>
+        <div><span class="tp">$ </span><span class="tc">engx platform start</span></div>
+        <div><span class="tm">  resetting fail counts for 8 services…</span></div>
+        <div><span class="ts">  ✓ nexus · atlas · forge · metrics · navigator · guardian · observer · sentinel</span></div>
+        <div>&nbsp;</div>
+        <div><span class="tp">$ </span><span class="tc">engx build my-api --path ./my-api</span></div>
+        <div><span class="tm">  → preflight: atlas graph ok (8 verified services)</span></div>
+        <div><span class="ts">  ✓ build complete  trace=4a2f1c9b  duration=1.3s</span></div>
+        <div>&nbsp;</div>
+        <div><span class="tp">$ </span><span class="tc">engx upgrade</span></div>
+        <div><span class="tm">  → resolving latest release from github…</span></div>
+        <div><span class="tm">  → verifying SHA256…</span></div>
+        <div><span class="tm">  → preflight: engx doctor exit 0</span></div>
+        <div><span class="ts">  ✓ upgraded to v1.6.1  (was v1.6.0)<span class="cursor"></span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLI -->
+<section id="cli">
+  <div class="container">
+    <div class="section-kicker fade-in">// cli reference</div>
+    <h2 class="section-h2 fade-in">One CLI.<br><em>Everything under control.</em></h2>
+    <p class="section-lead fade-in">engx is how you talk to the platform. All commands target engxd at 127.0.0.1:8080 or the appropriate service.</p>
+
+    <div class="cli-wrap fade-in">
+      <div class="cli-search-row">
+        <input class="cli-search" type="text" placeholder="Filter commands…" id="cli-filter" oninput="filterCli()">
+        <span style="font-family:var(--mono);font-size:11px;color:var(--ink4)" id="cli-count">14 commands</span>
+      </div>
+      <table class="cli-table" id="cli-table">
+        <thead>
+          <tr><th style="width:260px">command</th><th>description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="cli-cmd">engx doctor</td><td class="cli-desc">Full platform health — services, DB integrity, port conflicts, binary version, token age. Start every session here.</td></tr>
+          <tr><td class="cli-cmd">engx init [path]<span class="cli-badge badge-new">new</span></td><td class="cli-desc">Detect language and entry point, generate .nexus.yaml. <code style="font-family:var(--mono);font-size:11px">--register</code> goes from zero to registered in one command. <code style="font-family:var(--mono);font-size:11px">--dry-run</code> prints without writing.</td></tr>
+          <tr><td class="cli-cmd">engx register &lt;path&gt;</td><td class="cli-desc">Register a project with Nexus. Reads .nexus.yaml. Auto-registers the runtime service.</td></tr>
+          <tr><td class="cli-cmd">engx platform start</td><td class="cli-desc">Reset fail counts, then queue and start all registered services. Rule 12: never start without reset.</td></tr>
+          <tr><td class="cli-cmd">engx platform status</td><td class="cli-desc">Show running / stopped / maintenance state for every registered service.</td></tr>
+          <tr><td class="cli-cmd">engx platform install<span class="cli-badge badge-new">new</span></td><td class="cli-desc">Register engxd as a launchd (macOS) or systemd (Linux) user service. Idempotent. No root required.</td></tr>
+          <tr><td class="cli-cmd">engx platform log</td><td class="cli-desc">Tail the system service log at ~/.nexus/logs/engxd.log.</td></tr>
+          <tr><td class="cli-cmd">engx build &lt;proj&gt;</td><td class="cli-desc">Build via Forge. Runs Atlas preflight check first. Returns X-Trace-ID for history correlation.</td></tr>
+          <tr><td class="cli-cmd">engx run &lt;proj&gt; --wait</td><td class="cli-desc">Start a project and block until confirmed running state.</td></tr>
+          <tr><td class="cli-cmd">engx check &lt;proj&gt;</td><td class="cli-desc">Atlas capability check + Guardian policy findings for one project.</td></tr>
+          <tr><td class="cli-cmd">engx logs &lt;service-id&gt;</td><td class="cli-desc">Tail service log output.</td></tr>
+          <tr><td class="cli-cmd">engx services reset &lt;id&gt;</td><td class="cli-desc">Clear maintenance state for a stuck service. Manual override of Sentinel Actuator.</td></tr>
+          <tr><td class="cli-cmd">engx events -n 10</td><td class="cli-desc">Show last N platform events from the Nexus event stream. Supports <code style="font-family:var(--mono);font-size:11px">--since &lt;id&gt;</code> for incremental polling.</td></tr>
+          <tr><td class="cli-cmd">engx upgrade<span class="cli-badge badge-new">new</span></td><td class="cli-desc">Fetch latest release, verify SHA256, run <code style="font-family:var(--mono);font-size:11px">engx doctor</code> preflight, atomically swap binaries. <code style="font-family:var(--mono);font-size:11px">--dry-run</code> safe to run anytime.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ADR BROWSER -->
+<section id="decisions" style="background:var(--paper2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="container">
+    <div class="section-kicker fade-in">// architecture decisions</div>
+    <h2 class="section-h2 fade-in">31 ADRs.<br><em>Every decision documented.</em></h2>
+    <p class="section-lead fade-in">No capability exists without an ADR first. The platform evolves deliberately — no surprise scope, no duplicate domains.</p>
+
+    <div class="adr-filter-row fade-in">
+      <button class="adr-filter-btn active" onclick="filterAdr('all',this)">All</button>
+      <button class="adr-filter-btn" onclick="filterAdr('foundation',this)">Foundation</button>
+      <button class="adr-filter-btn" onclick="filterAdr('lifecycle',this)">Lifecycle</button>
+      <button class="adr-filter-btn" onclick="filterAdr('governance',this)">Governance</button>
+      <button class="adr-filter-btn" onclick="filterAdr('execution',this)">Execution</button>
+      <button class="adr-filter-btn" onclick="filterAdr('distribution',this)">Distribution</button>
+      <button class="adr-filter-btn" onclick="filterAdr('library',this)">Library</button>
+    </div>
+
+    <div class="adr-grid fade-in">
+      <div class="adr-card" data-cat="foundation"><div class="adr-num">ADR-001 / ADR-002</div><div class="adr-title">Project Registry Authority</div><div class="adr-scope">Nexus is the only canonical registry and filesystem observer. No other service writes project state.</div><div class="adr-cat cat-foundation">foundation</div></div>
+      <div class="adr-card" data-cat="foundation"><div class="adr-num">ADR-003 / ADR-015</div><div class="adr-title">Service Communication Protocol</div><div class="adr-scope">HTTP/JSON on 127.0.0.1 only. SSE permitted for read-only event streaming. No gRPC, no shared memory.</div><div class="adr-cat cat-foundation">foundation</div></div>
+      <div class="adr-card" data-cat="execution"><div class="adr-num">ADR-004 / ADR-005</div><div class="adr-title">Forge Intent Model</div><div class="adr-scope">All Forge input becomes a Command before the executor. Forge instructs Nexus via POST /projects/:id/start|stop only.</div><div class="adr-cat cat-execution">execution</div></div>
+      <div class="adr-card" data-cat="execution"><div class="adr-num">ADR-006 / ADR-009 / ADR-010</div><div class="adr-title">Atlas as Context Source</div><div class="adr-scope">Atlas is the sole source of project capability context for Forge. nexus.yaml contract and preflight validation.</div><div class="adr-cat cat-execution">execution</div></div>
+      <div class="adr-card" data-cat="foundation"><div class="adr-num">ADR-008</div><div class="adr-title">Inter-Service Auth</div><div class="adr-scope">Every inter-service call carries X-Service-Token. /health is always exempt. Tokens in ~/.nexus/service-tokens.</div><div class="adr-cat cat-foundation">foundation</div></div>
+      <div class="adr-card" data-cat="governance"><div class="adr-num">ADR-011–ADR-014</div><div class="adr-title">Observer Services</div><div class="adr-scope">Metrics, Navigator, Guardian, Observer — all read-only SSE consumers on ports 8083–8086. Canon headers, trace propagation.</div><div class="adr-cat cat-governance">governance</div></div>
+      <div class="adr-card" data-cat="library"><div class="adr-num">ADR-016</div><div class="adr-title">Platform Shared Types (Canon)</div><div class="adr-scope">One shared Go module. ServiceTokenHeader, TraceIDHeader, component names. Import from Canon only — never redefine.</div><div class="adr-cat cat-library">library</div></div>
+      <div class="adr-card" data-cat="governance"><div class="adr-num">ADR-017 / ADR-018</div><div class="adr-title">Sentinel Observer</div><div class="adr-scope">AI health synthesis on explicit GET /insights/explain only — never on polling. Phase 2 adds lastEventID mutex.</div><div class="adr-cat cat-governance">governance</div></div>
+      <div class="adr-card" data-cat="governance"><div class="adr-num">ADR-020</div><div class="adr-title">Observer Governance</div><div class="adr-scope">Observers are strictly read-only. Sentinel Actuator is the sole exception — bounded write authority for autonomous recovery.</div><div class="adr-cat cat-governance">governance</div></div>
+      <div class="adr-card" data-cat="execution"><div class="adr-num">ADR-021</div><div class="adr-title">Forge Execution Snapshot</div><div class="adr-scope">PreflightSnapshot stored with each execution record. GET /history and GET /history/:trace_id endpoints.</div><div class="adr-cat cat-execution">execution</div></div>
+      <div class="adr-card" data-cat="lifecycle"><div class="adr-num">ADR-022 / ADR-023</div><div class="adr-title">Service Registration + Reset</div><div class="adr-scope">engx register auto-registers service from .nexus.yaml runtime. platform start always resets fail counts first.</div><div class="adr-cat cat-lifecycle">lifecycle</div></div>
+      <div class="adr-card" data-cat="governance"><div class="adr-num">ADR-024</div><div class="adr-title">Sentinel Actuator</div><div class="adr-scope">Bounded write authority for autonomous recovery. 5-min cooldown, 3 attempts/hour. Escalates to G-006 finding if exceeded.</div><div class="adr-cat cat-governance">governance</div></div>
+      <div class="adr-card" data-cat="distribution"><div class="adr-num">ADR-025</div><div class="adr-title">engx init</div><div class="adr-scope">Auto-detects language and entry point. Generates .nexus.yaml. --register flag: zero to registered in one command.</div><div class="adr-cat cat-distribution">distribution</div></div>
+      <div class="adr-card" data-cat="distribution"><div class="adr-num">ADR-026</div><div class="adr-title">System Service Install</div><div class="adr-scope">engx platform install registers engxd as launchd (macOS) or systemd (Linux) user service. Auto-starts at login. No root.</div><div class="adr-cat cat-distribution">distribution</div></div>
+      <div class="adr-card" data-cat="execution"><div class="adr-num">ADR-027</div><div class="adr-title">Forge Cron Triggers</div><div class="adr-scope">CronScheduler alongside event triggers. Shared execution semaphore. Minimum 1-minute interval. @every, @hourly, @daily.</div><div class="adr-cat cat-execution">execution</div></div>
+      <div class="adr-card" data-cat="distribution"><div class="adr-num">ADR-028 / ADR-030 / ADR-031</div><div class="adr-title">Release Pipeline</div><div class="adr-scope">goreleaser signed tarballs. engx upgrade: SHA256 verify + doctor preflight + atomic swap. install.sh for zero-to-running onboarding.</div><div class="adr-cat cat-distribution">distribution</div></div>
+      <div class="adr-card" data-cat="distribution"><div class="adr-num">ADR-029</div><div class="adr-title">doctor Extended Checks</div><div class="adr-scope">db-integrity, port-conflicts, binary-versions, nexus-perms, token-age. Five local checks gate engx upgrade preflight.</div><div class="adr-cat cat-distribution">distribution</div></div>
+      <div class="adr-card" data-cat="lifecycle"><div class="adr-num">ADR-019</div><div class="adr-title">ZP Packaging Tool</div><div class="adr-scope">Builds delivery ZIPs from nexus.yaml. Enforces naming: project-phase-what-YYYYMMDD-HHMM.zip. Extracts relative to project root.</div><div class="adr-cat cat-lifecycle">lifecycle</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TWELVE RULES -->
+<section>
+  <div class="container">
+    <div class="section-kicker fade-in">// twelve rules</div>
+    <h2 class="section-h2 fade-in">Hard rules.<br><em>Never violated.</em></h2>
+    <p class="section-lead fade-in">These are not guidelines. Any violation is a design failure — not a shortcut.</p>
+
+    <div class="rules-grid fade-in">
+      <div class="rule-item"><span class="rule-n">01</span><span class="rule-text">Nexus is the only canonical project registry and filesystem observer</span></div>
+      <div class="rule-item" style="border-left:1px solid var(--line)"><span class="rule-n">02</span><span class="rule-text">Import Canon identity constants only — never redefine ServiceTokenHeader or TraceIDHeader</span></div>
+      <div class="rule-item" style="border-top:1px solid var(--line)"><span class="rule-n">03</span><span class="rule-text">HTTP/JSON on 127.0.0.1 only — no gRPC, no shared memory, no message queues</span></div>
+      <div class="rule-item" style="border-top:1px solid var(--line);border-left:1px solid var(--line)"><span class="rule-n">04</span><span class="rule-text">All Forge input becomes a Command object before the executor sees it</span></div>
+      <div class="rule-item" style="border-top:1px solid var(--line)"><span class="rule-n">05</span><span class="rule-text">Forge instructs Nexus via POST /projects/:id/start|stop only</span></div>
+      <div class="rule-item" style="border-top:1px solid var(--line);border-left:1px solid var(--line)"><span class="rule-n">06</span><span class="rule-text">All inter-service calls carry X-Service-Token — /health always exempt</span></div>
+      <div class="rule-item" style="border-top:1px solid var(--line)"><span class="rule-n">07</span><span class="rule-text">Observer services (8083–8087) are strictly read-only — never call write endpoints</span></div>
+      <div class="rule-item" style="border-top:1px solid var(--line);border-left:1px solid var(--line)"><span class="rule-n">08</span><span class="rule-text">Sentinel AI called only on explicit GET /insights/explain — never on polling</span></div>
+      <div class="rule-item" style="border-top:1px solid var(--line)"><span class="rule-n">09</span><span class="rule-text">ADR-first — any new capability requires an ADR committed before implementation</span></div>
+      <div class="rule-item" style="border-top:1px solid var(--line);border-left:1px solid var(--line)"><span class="rule-n">10</span><span class="rule-text">Capability duplication is a design failure — check capability matrix before building</span></div>
+      <div class="rule-item" style="border-top:1px solid var(--line)"><span class="rule-n">11</span><span class="rule-text">engx register auto-registers project + service from .nexus.yaml runtime section</span></div>
+      <div class="rule-item" style="border-top:1px solid var(--line);border-left:1px solid var(--line)"><span class="rule-n">12</span><span class="rule-text">engx platform start resets fail counts before queuing — never start without reset</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEEDBACK -->
+<section id="feedback" style="background:var(--paper2);border-top:1px solid var(--line)">
+  <div class="container">
+    <div class="section-kicker fade-in">// shape the roadmap</div>
+    <h2 class="section-h2 fade-in">What should<br><em>engx do next?</em></h2>
+    <p class="section-lead fade-in">Solo developer building this in the open. Your input goes directly into the ADR backlog. No account needed.</p>
+
+    <div class="feedback-shell fade-in">
+      <div class="feedback-header">
+        <h3>Leave a suggestion</h3>
+        <p>Votes + written ideas are both welcome. Pick one or do both.</p>
+      </div>
+      <div class="feedback-body" id="fb-body">
+        <div class="feedback-votes">
+          <div class="vote-card" onclick="vote(this,'web-ui')">
+            <div class="vote-icon">🖥</div>
+            <div class="vote-label">Web UI dashboard</div>
+            <div class="vote-count" id="vc-web-ui">12 votes</div>
+          </div>
+          <div class="vote-card" onclick="vote(this,'windows')">
+            <div class="vote-icon">🪟</div>
+            <div class="vote-label">Windows support</div>
+            <div class="vote-count" id="vc-windows">8 votes</div>
+          </div>
+          <div class="vote-card" onclick="vote(this,'multi-machine')">
+            <div class="vote-icon">🌐</div>
+            <div class="vote-label">Multi-machine sync</div>
+            <div class="vote-count" id="vc-multi-machine">5 votes</div>
+          </div>
+          <div class="vote-card" onclick="vote(this,'plugins')">
+            <div class="vote-icon">🔌</div>
+            <div class="vote-label">Plugin system</div>
+            <div class="vote-count" id="vc-plugins">9 votes</div>
+          </div>
+        </div>
+
+        <div class="feedback-row">
+          <label class="feedback-label">Category</label>
+          <select class="feedback-select" id="fb-cat">
+            <option value="">Select a category…</option>
+            <option value="feature">New feature request</option>
+            <option value="bug">Bug or rough edge</option>
+            <option value="docs">Documentation gap</option>
+            <option value="dx">Developer experience</option>
+            <option value="arch">Architecture suggestion</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="feedback-row">
+          <label class="feedback-label">Your idea</label>
+          <textarea class="feedback-textarea" id="fb-text" placeholder="Describe what you'd like to see — the more specific the better. Even 'X is confusing because Y' is gold." maxlength="800"></textarea>
+        </div>
+        <button class="feedback-submit" onclick="submitFeedback()">Submit suggestion</button>
+      </div>
+
+      <div class="feedback-success" id="fb-success">
+        <div class="feedback-success-icon">✓</div>
+        <h4>Thanks — noted.</h4>
+        <p>Your suggestion has been logged. If it's actionable, it'll show up as an ADR in the backlog.</p>
+      </div>
+
+      <div class="recent-feedback">
+        <div class="rf-label">Recent suggestions</div>
+        <div class="rf-item">
+          <div class="rf-avatar">HM</div>
+          <div>
+            <div class="rf-text">Would love a <code style="font-family:var(--mono);font-size:11px">engx logs --all</code> that aggregates from all services into one stream with colour-coded prefixes.</div>
+            <div class="rf-meta">feature · 2 days ago</div>
+          </div>
+        </div>
+        <div class="rf-item">
+          <div class="rf-avatar">DS</div>
+          <div>
+            <div class="rf-text">The <code style="font-family:var(--mono);font-size:11px">engx check</code> command silently fails when Atlas isn't running — should surface a clearer error rather than timing out.</div>
+            <div class="rf-meta">bug · 5 days ago</div>
+          </div>
+        </div>
+        <div class="rf-item">
+          <div class="rf-avatar">KP</div>
+          <div>
+            <div class="rf-text">Dark mode for the website please — I keep this open in the corner while coding.</div>
+            <div class="rf-meta">dx · 1 week ago</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="fl">engx</div>
+        <p>Local developer control plane.<br>Built deliberately, one ADR at a time.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <a href="#architecture">Architecture</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#decisions">ADR browser</a>
+          <a href="#cli">CLI reference</a>
+        </div>
+        <div class="footer-col">
+          <h4>Distribution</h4>
+          <a href="https://github.com/Harshmaury/Nexus/releases">Releases</a>
+          <a href="https://github.com/Harshmaury/Nexus">GitHub</a>
+          <a href="https://github.com/Harshmaury/Nexus/blob/main/README.md">README</a>
+        </div>
+        <div class="footer-col">
+          <h4>Engage</h4>
+          <a href="#feedback">Suggest a feature</a>
+          <a href="https://github.com/Harshmaury/Nexus/issues">Open an issue</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>Built by Harsh Maury · v1.6.1 · Go 1.25 · Linux &amp; macOS</p>
+      <div class="footer-badge">ADR-first · 12 hard rules · 31 decisions</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// copy install
+function copyCmd(){
+  navigator.clipboard.writeText(document.getElementById('icmd').textContent).then(function(){
+    var b=document.querySelector('.install-copy');
+    b.textContent='copied ✓';
+    setTimeout(function(){b.textContent='copy'},2000);
+  });
+}
+
+// cli filter
+function filterCli(){
+  var q=document.getElementById('cli-filter').value.toLowerCase();
+  var rows=document.querySelectorAll('#cli-table tbody tr');
+  var vis=0;
+  rows.forEach(function(r){
+    var match=r.textContent.toLowerCase().includes(q);
+    r.style.display=match?'':'none';
+    if(match)vis++;
+  });
+  document.getElementById('cli-count').textContent=vis+' command'+(vis!==1?'s':'');
+}
+
+// ADR filter
+function filterAdr(cat,btn){
+  document.querySelectorAll('.adr-filter-btn').forEach(function(b){b.classList.remove('active')});
+  btn.classList.add('active');
+  document.querySelectorAll('.adr-card').forEach(function(c){
+    if(cat==='all'||c.dataset.cat===cat){
+      delete c.dataset.hidden;c.style.display='';
+    } else {
+      c.dataset.hidden='1';c.style.display='none';
+    }
+  });
+}
+
+// vote
+var voted=null;
+var counts={'web-ui':12,'windows':8,'multi-machine':5,'plugins':9};
+function vote(el,id){
+  if(voted===id){
+    el.classList.remove('selected');
+    counts[id]--;voted=null;
+  } else {
+    if(voted){
+      document.querySelector('.vote-card.selected').classList.remove('selected');
+      counts[voted]--;
+      document.getElementById('vc-'+voted).textContent=counts[voted]+' votes';
+    }
+    el.classList.add('selected');
+    counts[id]++;voted=id;
+  }
+  document.getElementById('vc-'+id).textContent=counts[id]+' vote'+(counts[id]!==1?'s':'');
+}
+
+// feedback submit
+function submitFeedback(){
+  var text=document.getElementById('fb-text').value.trim();
+  var cat=document.getElementById('fb-cat').value;
+  if(!text&&!voted){alert('Add a suggestion or cast a vote first.');return;}
+  document.getElementById('fb-body').style.display='none';
+  document.getElementById('fb-success').style.display='block';
+}
+
+// scroll fade-in
+var observer=new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting){e.target.classList.add('visible')}
+  });
+},{threshold:0.1});
+document.querySelectorAll('.fade-in').forEach(function(el){observer.observe(el)});
+</script>
+</body>
+</html>
