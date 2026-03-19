@@ -1,0 +1,111 @@
+<section class="section section-alt" id="architecture">
+  <div class="container">
+
+    <div class="section-header reveal">
+      <p class="eyebrow">// architecture</p>
+      <h2 class="display-md">Three layers. <span class="text-gradient">One control plane.</span></h2>
+      <p class="lead">Every service has a single responsibility. HTTP/JSON on localhost only — no gRPC, no message queues, no shared memory.</p>
+    </div>
+
+    <!-- Control layer — full width -->
+    <div class="arch-card glass col-span-full reveal" style="padding: 28px 32px; margin-bottom: 4px;">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 260px;">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+            <span class="badge badge-green">control layer</span>
+            <span class="mono-sm" style="color: var(--white-30);">:8080</span>
+          </div>
+          <h3 class="display-md" style="margin-bottom: 10px;">Nexus</h3>
+          <p class="body-sm">The sole canonical project registry and filesystem observer. Every project lifecycle action flows through Nexus — it is the only component with write authority. engxd runs as a user-level system service (launchd / systemd), auto-starts at login, and restarts on crash without operator intervention.</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; max-width: 340px; align-content: flex-start; padding-top: 4px;">
+          <span class="chip">project registry</span>
+          <span class="chip">lifecycle manager</span>
+          <span class="chip">SSE event stream</span>
+          <span class="chip">drop intelligence</span>
+          <span class="chip">fail count reset</span>
+          <span class="chip">service registration</span>
+          <span class="chip">filesystem observer</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Knowledge + Execution -->
+    <div class="grid-2" style="gap: 4px; margin-bottom: 4px;">
+      <div class="arch-card glass reveal reveal-delay-1" style="padding: 24px 28px;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+          <span class="badge badge-blue">knowledge layer</span>
+          <span class="mono-sm" style="color: var(--white-30);">:8081</span>
+        </div>
+        <h3 class="display-md" style="font-size: 1.6rem; margin-bottom: 8px;">Atlas</h3>
+        <p class="body-sm">Indexes the workspace via <code>nexus.yaml</code>, builds a verified capability graph, detects conflicts, and feeds it to Forge for pre-flight checks before any execution.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px;">
+          <span class="chip">capability graph</span>
+          <span class="chip">project indexer</span>
+          <span class="chip">conflict detector</span>
+        </div>
+      </div>
+
+      <div class="arch-card glass reveal reveal-delay-2" style="padding: 24px 28px;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+          <span class="badge badge-orange">execution layer</span>
+          <span class="mono-sm" style="color: var(--white-30);">:8082</span>
+        </div>
+        <h3 class="display-md" style="font-size: 1.6rem; margin-bottom: 8px;">Forge</h3>
+        <p class="body-sm">Builds, runs, and deploys. Every input becomes a Command before the executor. Supports event-driven and cron triggers. Maintains execution history with X-Trace-ID correlation.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px;">
+          <span class="chip">build + run</span>
+          <span class="chip">cron triggers</span>
+          <span class="chip">preflight check</span>
+          <span class="chip">execution history</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Observer row — 5 cols -->
+    <div class="reveal" style="margin-bottom: 4px;">
+      <p class="eyebrow" style="padding: 12px 0 8px;">observer layer — read-only</p>
+      <div class="grid-5" style="gap: 4px;">
+        <div class="glass arch-card-sm" style="padding: 18px 20px;">
+          <p class="badge badge-purple" style="margin-bottom: 8px;">Metrics :8083</p>
+          <p class="body-sm">Platform signal aggregator. Event counts, rates, service health over time.</p>
+        </div>
+        <div class="glass arch-card-sm" style="padding: 18px 20px;">
+          <p class="badge badge-purple" style="margin-bottom: 8px;">Navigator :8084</p>
+          <p class="body-sm">Dependency graph. Traces service relationships and propagation paths.</p>
+        </div>
+        <div class="glass arch-card-sm" style="padding: 18px 20px;">
+          <p class="badge badge-purple" style="margin-bottom: 8px;">Guardian :8085</p>
+          <p class="body-sm">Policy findings. Five rules, real-time compliance across all services.</p>
+        </div>
+        <div class="glass arch-card-sm" style="padding: 18px 20px;">
+          <p class="badge badge-purple" style="margin-bottom: 8px;">Observer :8086</p>
+          <p class="body-sm">Trace assembler. Correlates events across services by X-Trace-ID.</p>
+        </div>
+        <div class="glass arch-card-sm" style="padding: 18px 20px;">
+          <p class="badge badge-purple" style="margin-bottom: 8px;">Sentinel :8087</p>
+          <p class="body-sm">AI health synthesis + autonomous recovery actuator. 5-min cooldown, 3 attempts/hour.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Canon + ZP -->
+    <div class="grid-2 reveal reveal-delay-1" style="gap: 4px;">
+      <div class="glass arch-card-sm" style="padding: 20px 24px;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+          <span class="badge badge-teal">shared library</span>
+          <span class="mono-sm" style="color: var(--white-30);">Canon</span>
+        </div>
+        <p class="body-sm">One module for all header constants. <code>identity.ServiceTokenHeader</code> · <code>identity.TraceIDHeader</code> — imported everywhere, never redefined.</p>
+      </div>
+      <div class="glass arch-card-sm" style="padding: 20px 24px;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+          <span class="badge badge-teal">tool</span>
+          <span class="mono-sm" style="color: var(--white-30);">ZP</span>
+        </div>
+        <p class="body-sm">Developer packaging tool. Builds delivery ZIPs from <code>nexus.yaml</code>. Enforces naming convention across all service repos.</p>
+      </div>
+    </div>
+
+  </div>
+</section>

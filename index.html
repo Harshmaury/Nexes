@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="engx — local developer control plane. One daemon, one CLI, ten services that register, start, monitor, and recover themselves.">
+  <title>engx — Local Developer Control Plane</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <!-- Styles — order matters -->
+  <link rel="stylesheet" href="assets/css/reset.css">
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/typography.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+
+  <!-- Page-specific styles not tied to a component -->
+  <style>
+    /* ── Hero extras ── */
+    .hero-orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(80px);
+    }
+    .hero-orb-1 {
+      width: 600px; height: 600px;
+      top: -100px; left: 50%;
+      transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(30,64,128,0.5) 0%, transparent 70%);
+    }
+    .hero-orb-2 {
+      width: 300px; height: 300px;
+      top: 20%; right: 10%;
+      background: radial-gradient(circle, rgba(249,115,22,0.12) 0%, transparent 70%);
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 16px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border-strong);
+      border-radius: var(--radius-pill);
+      backdrop-filter: var(--glass-blur);
+      margin-bottom: 2rem;
+    }
+    .pulse-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--green-400);
+      flex-shrink: 0;
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.5; transform: scale(1.3); }
+    }
+    .hero-headline {
+      color: var(--white);
+      margin-bottom: 1.5rem;
+    }
+    .hero-sub {
+      max-width: 520px;
+      margin-bottom: 2.5rem;
+    }
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .hero-note {
+      color: var(--white-30);
+    }
+    .hero-scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .scroll-line {
+      width: 1px;
+      height: 48px;
+      background: linear-gradient(to bottom, var(--white-30), transparent);
+      margin: 0 auto;
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%,100% { opacity: 0.4; }
+      50%      { opacity: 1; }
+    }
+
+    /* ── Stats row ── */
+    .stats-section {
+      padding: var(--sp-8) 0;
+    }
+
+    /* ── Arch cards ── */
+    .arch-card    { transition: background var(--duration-base), border-color var(--duration-base); }
+    .arch-card-sm { border-radius: var(--radius-md); transition: background var(--duration-base); }
+    .arch-card-sm:hover { background: var(--glass-bg-hover); }
+
+    /* ── Steps ── */
+    .step-card {
+      border-radius: var(--radius-lg);
+      transition: transform var(--duration-base) var(--ease),
+                  box-shadow var(--duration-base) var(--ease);
+    }
+    .step-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3), var(--shadow-glow-sm);
+    }
+    .step-num { margin-bottom: 0; }
+    .step-cmd {
+      margin-top: 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--orange-300);
+      background: var(--orange-glow);
+      border: 1px solid var(--orange-border);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      word-break: break-all;
+    }
+
+    /* ── CLI table ── */
+    .cli-search-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--glass-border);
+      background: var(--white-04);
+    }
+    .cli-search-input {
+      flex: 1;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--white-90);
+      background: transparent;
+    }
+    .cli-search-input::placeholder { color: var(--white-30); }
+    .cli-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .cli-table th {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--white-30);
+      text-align: left;
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--glass-border);
+      background: var(--white-04);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 400;
+    }
+    .cli-table td {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--glass-border);
+      vertical-align: top;
+    }
+    .cli-table tr:last-child td { border-bottom: none; }
+    .cli-table tr:hover td { background: var(--white-04); }
+    .cli-cmd {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--orange-400);
+      white-space: nowrap;
+    }
+    .cli-desc { font-size: 13px; color: var(--white-50); line-height: 1.6; }
+
+    /* ── ADR cards ── */
+    .adr-filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .adr-card {
+      padding: 22px 24px;
+      border-radius: var(--radius-lg);
+      transition: background var(--duration-base), border-color var(--duration-base);
+    }
+    .adr-num   { color: var(--white-30); margin-bottom: 6px; }
+    .adr-title {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--white-90);
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+    .adr-scope { color: var(--white-50); }
+    .adr-cat-badge { margin-top: 14px; display: inline-block; }
+
+    /* ── Rules grid ── */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--sp-3);
+    }
+    .rule-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 18px 22px;
+      border-radius: var(--radius-md);
+      transition: background var(--duration-base);
+    }
+    .rule-n {
+      min-width: 28px;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+    .rule-text { color: var(--white-70); }
+
+    /* ── Feedback ── */
+    .feedback-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 0;
+    }
+    .vote-cards { display: flex; flex-direction: column; gap: 10px; }
+    .vote-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: background var(--duration-fast),
+                  border-color var(--duration-fast),
+                  transform var(--duration-fast);
+    }
+    .vote-card:hover { transform: translateX(3px); }
+    .vote-card.selected {
+      background: var(--orange-glow);
+      border-color: var(--orange-border);
+    }
+    .vote-icon  { font-size: 1.4rem; flex-shrink: 0; }
+    .vote-label { font-size: 14px; color: var(--white-90); font-weight: 500; }
+    .vote-count { color: var(--white-30); margin-top: 2px; }
+    .fb-field-group { margin-bottom: 18px; }
+    .recent-feedback { border-radius: var(--radius-lg); }
+    .rf-list { display: flex; flex-direction: column; gap: 0; }
+    .rf-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .rf-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .rf-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--white-50);
+      flex-shrink: 0;
+    }
+
+    /* ── Nav links ── */
+    .nav-logo {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -0.04em;
+      margin-right: 10px;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 10px; }
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-link {
+      font-size: 14px;
+      color: var(--white-50);
+      transition: color var(--duration-fast);
+    }
+    .nav-link:hover { color: var(--white-90); }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+
+    /* ── Footer ── */
+    .footer-logo {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -0.04em;
+    }
+    .footer-links { display: flex; flex-direction: column; gap: 10px; }
+    .footer-links a { font-size: 14px; color: var(--white-50); transition: color var(--duration-fast); }
+    .footer-links a:hover { color: var(--white-90); }
+
+    /* ── Responsive overrides ── */
+    @media (max-width: 768px) {
+      .rules-grid    { grid-template-columns: 1fr; }
+      .feedback-layout { grid-template-columns: 1fr; }
+      .hero-orb-2    { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─────────── NAV ─────────── -->
+  <div id="slot-nav"></div>
+
+  <!-- ─────────── HERO ─────────── -->
+  <div id="slot-hero"></div>
+
+  <!-- ─────────── STATS ─────────── -->
+  <div class="stats-section">
+    <div class="container">
+      <div class="stats-row reveal">
+        <div class="stat-cell">
+          <div class="stat-num text-gradient">10</div>
+          <div class="stat-label">platform services</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num text-gradient">31</div>
+          <div class="stat-label">architecture decisions</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num text-gradient">12</div>
+          <div class="stat-label">hard rules</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num text-gradient">&lt;2m</div>
+          <div class="stat-label">zero to running</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────── TICKER ─────────── -->
+  <div class="ticker-wrap">
+    <div class="ticker-track">
+      <div class="ticker-item"><div class="ticker-sep"></div><span>Nexus</span> :8080 registry + lifecycle</div>
+      <div class="ticker-item"><div class="ticker-sep"></div><span>Atlas</span> :8081 workspace knowledge</div>
+      <div class="ticker-item"><div class="ticker-sep"></div><span>Forge</span> :8082 build + run + deploy</div>
+      <div class="ticker-item"><div class="ticker-sep"></div><span>Metrics</span> :8083 signal aggregator</div>
+      <div class="ticker-item"><div class="ticker-sep"></div><span>Navigator</span> :8084 dependency graph</div>
+      <div class="ticker-item"><div class="ticker-sep"></div><span>Guardian</span> :8085 policy findings</div>
+      <div class="ticker-item"><div class="ticker-sep"></div><span>Observer</span> :8086 trace assembler</div>
+      <div class="ticker-item"><div class="ticker-sep"></div><span>Sentinel</span> :8087 AI health synthesis</div>
+      <div class="ticker-item"><div class="ticker-sep"></div><span>Canon</span> — shared types library</div>
+      <div class="ticker-item"><div class="ticker-sep"></div><span>ZP</span> — packaging tool</div>
+      <!-- Duplicate for seamless loop -->
+      <div class="ticker-item"><div class="ticker-sep"></div><span>Nexus</span> :8080 registry + lifecycle</div>
+      <div class="ticker-item"><div class="ticker-sep"></div><span>Atlas</span> :8081 workspace knowledge</div>
+      <div class="ticker-item"><div class="ticker-sep"></div><span>Forge</span> :8082 build + run + deploy</div>
+      <div class="ticker-item"><div class="ticker-sep"></div><span>Metrics</span> :8083 signal aggregator</div>
+      <div class="ticker-item"><div class="ticker-sep"></div><span>Navigator</span> :8084 dependency graph</div>
+      <div class="ticker-item"><div class="ticker-sep"></div><span>Guardian</span> :8085 policy findings</div>
+      <div class="ticker-item"><div class="ticker-sep"></div><span>Observer</span> :8086 trace assembler</div>
+      <div class="ticker-item"><div class="ticker-sep"></div><span>Sentinel</span> :8087 AI health synthesis</div>
+      <div class="ticker-item"><div class="ticker-sep"></div><span>Canon</span> — shared types library</div>
+      <div class="ticker-item"><div class="ticker-sep"></div><span>ZP</span> — packaging tool</div>
+    </div>
+  </div>
+
+  <!-- ─────────── SECTIONS ─────────── -->
+  <div id="slot-architecture"></div>
+  <div id="slot-how-it-works"></div>
+  <div id="slot-cli"></div>
+  <div id="slot-decisions"></div>
+  <div id="slot-rules"></div>
+  <div id="slot-feedback"></div>
+
+  <!-- ─────────── FOOTER ─────────── -->
+  <div id="slot-footer"></div>
+
+  <!-- ─────────── SCRIPTS ─────────── -->
+  <script src="assets/js/scroll.js"></script>
+  <script src="assets/js/nav.js"></script>
+  <script src="assets/js/cli-filter.js"></script>
+  <script src="assets/js/adr-filter.js"></script>
+  <script src="assets/js/feedback.js"></script>
+
+  <!-- Component loader -->
+  <script>
+    async function loadSlot(id, path) {
+      try {
+        const res  = await fetch(path);
+        const html = await res.text();
+        document.getElementById(id).innerHTML = html;
+      } catch (e) {
+        console.warn('Could not load', path, e);
+      }
+    }
+
+    async function loadAll() {
+      await Promise.all([
+        loadSlot('slot-nav',          'components/nav.html'),
+        loadSlot('slot-footer',       'components/footer.html'),
+        loadSlot('slot-hero',         'sections/hero.html'),
+        loadSlot('slot-architecture', 'sections/architecture.html'),
+        loadSlot('slot-how-it-works', 'sections/how-it-works.html'),
+        loadSlot('slot-cli',          'sections/cli.html'),
+        loadSlot('slot-decisions',    'sections/decisions.html'),
+        loadSlot('slot-rules',        'sections/rules.html'),
+        loadSlot('slot-feedback',     'sections/feedback.html'),
+      ]);
+
+      // Re-run reveal observer after DOM is populated
+      document.querySelectorAll('.reveal').forEach(el => {
+        revealObserver.observe(el);
+      });
+    }
+
+    loadAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<section class="section" id="feedback">
+  <div class="container">
+
+    <div class="section-header reveal">
+      <p class="eyebrow">// shape the roadmap</p>
+      <h2 class="display-md">What should <span class="text-gradient">engx do next?</span></h2>
+      <p class="lead">Solo developer building this in the open. Your input goes directly into the ADR backlog. No account needed.</p>
+    </div>
+
+    <div class="feedback-layout">
+
+      <!-- Left: voting -->
+      <div class="feedback-votes-panel glass reveal" style="padding: 28px;">
+        <h3 class="mono-sm" style="color: var(--white-50); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 20px;">Vote on ideas</h3>
+        <div class="vote-cards">
+          <div class="vote-card glass" onclick="vote(this, 'web-ui')" role="button" tabindex="0">
+            <div class="vote-icon">🖥</div>
+            <div>
+              <p class="vote-label">Web UI dashboard</p>
+              <p class="vote-count mono-sm" id="vc-web-ui">12 votes</p>
+            </div>
+          </div>
+          <div class="vote-card glass" onclick="vote(this, 'windows')" role="button" tabindex="0">
+            <div class="vote-icon">🪟</div>
+            <div>
+              <p class="vote-label">Windows support</p>
+              <p class="vote-count mono-sm" id="vc-windows">8 votes</p>
+            </div>
+          </div>
+          <div class="vote-card glass" onclick="vote(this, 'multi-machine')" role="button" tabindex="0">
+            <div class="vote-icon">🌐</div>
+            <div>
+              <p class="vote-label">Multi-machine sync</p>
+              <p class="vote-count mono-sm" id="vc-multi-machine">5 votes</p>
+            </div>
+          </div>
+          <div class="vote-card glass" onclick="vote(this, 'plugins')" role="button" tabindex="0">
+            <div class="vote-icon">🔌</div>
+            <div>
+              <p class="vote-label">Plugin system</p>
+              <p class="vote-count mono-sm" id="vc-plugins">9 votes</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: suggestion form -->
+      <div class="feedback-form-panel glass reveal reveal-delay-1" style="padding: 28px;">
+        <div id="fb-form">
+          <h3 class="mono-sm" style="color: var(--white-50); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 20px;">Write a suggestion</h3>
+          <div class="fb-field-group">
+            <label class="mono-sm" style="color: var(--white-30); display: block; margin-bottom: 6px; letter-spacing: 0.06em; text-transform: uppercase;">Category</label>
+            <select class="field" id="fb-cat">
+              <option value="">Select a category…</option>
+              <option value="feature">New feature request</option>
+              <option value="bug">Bug or rough edge</option>
+              <option value="docs">Documentation gap</option>
+              <option value="dx">Developer experience</option>
+              <option value="arch">Architecture suggestion</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="fb-field-group">
+            <label class="mono-sm" style="color: var(--white-30); display: block; margin-bottom: 6px; letter-spacing: 0.06em; text-transform: uppercase;">Your idea</label>
+            <textarea
+              class="field"
+              id="fb-text"
+              placeholder="Describe what you'd like to see — the more specific the better. Even 'X is confusing because Y' is useful."
+              maxlength="800"
+              style="resize: vertical; min-height: 120px; line-height: 1.6;"
+            ></textarea>
+          </div>
+          <button class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 4px;" onclick="submitFeedback()">
+            Submit suggestion →
+          </button>
+        </div>
+
+        <div id="fb-success" style="display: none; text-align: center; padding: 40px 20px;">
+          <div style="font-size: 2.5rem; margin-bottom: 16px;">✓</div>
+          <h4 style="font-family: var(--font-display); font-size: 1.4rem; margin-bottom: 8px;">Thanks — noted.</h4>
+          <p class="body-sm">Your suggestion has been logged. If it's actionable, it'll show up as an ADR in the backlog.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Recent suggestions -->
+    <div class="glass recent-feedback reveal" style="margin-top: 24px; padding: 24px 28px;">
+      <p class="mono-sm" style="color: var(--white-30); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 20px;">Recent suggestions from the community</p>
+      <div class="rf-list">
+        <div class="rf-item">
+          <div class="rf-avatar">HM</div>
+          <div>
+            <p class="body-sm">Would love a <code>engx logs --all</code> that aggregates from all services into one stream with colour-coded prefixes.</p>
+            <p class="mono-sm" style="color: var(--white-30); margin-top: 4px;">feature · 2 days ago</p>
+          </div>
+        </div>
+        <div class="rf-item">
+          <div class="rf-avatar">DS</div>
+          <div>
+            <p class="body-sm">The <code>engx check</code> command silently fails when Atlas isn't running — should surface a clearer error rather than timing out.</p>
+            <p class="mono-sm" style="color: var(--white-30); margin-top: 4px;">bug · 5 days ago</p>
+          </div>
+        </div>
+        <div class="rf-item">
+          <div class="rf-avatar">KP</div>
+          <div>
+            <p class="body-sm">Dark mode for the website — I keep this open in the corner while coding.</p>
+            <p class="mono-sm" style="color: var(--white-30); margin-top: 4px;">dx · 1 week ago</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>

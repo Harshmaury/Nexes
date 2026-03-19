@@ -1,0 +1,93 @@
+<section class="section" id="how-it-works">
+  <div class="container">
+
+    <div class="section-header reveal">
+      <p class="eyebrow">// how it works</p>
+      <h2 class="display-md">Zero to running <span class="text-gradient">in under 2 minutes.</span></h2>
+      <p class="lead">Install once. Register your projects. The platform handles the rest — start, monitor, recover.</p>
+    </div>
+
+    <div class="grid-3" style="margin-bottom: 48px;">
+
+      <div class="glass step-card reveal" style="padding: 28px;">
+        <div class="step-num eyebrow" style="margin-bottom: 16px;">01 — INSTALL</div>
+        <h3 style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; margin-bottom: 10px; color: var(--white-90);">curl | bash</h3>
+        <p class="body-sm">Detects OS and arch, downloads the right tarball, verifies SHA256, extracts three binaries to <code>~/bin/</code>, and registers engxd as a system service. No root. Starts at login.</p>
+        <div class="step-cmd">curl -fsSL https://get.engx.dev/install.sh | bash</div>
+      </div>
+
+      <div class="glass step-card reveal reveal-delay-1" style="padding: 28px;">
+        <div class="step-num eyebrow" style="margin-bottom: 16px;">02 — REGISTER</div>
+        <h3 style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; margin-bottom: 10px; color: var(--white-90);">engx init</h3>
+        <p class="body-sm">Run in any project directory. Detects Go / Node / Python / Rust / dotnet, guesses type and entry point, generates <code>.nexus.yaml</code>, and optionally registers immediately.</p>
+        <div class="step-cmd">engx init --register</div>
+      </div>
+
+      <div class="glass step-card reveal reveal-delay-2" style="padding: 28px;">
+        <div class="step-num eyebrow" style="margin-bottom: 16px;">03 — START</div>
+        <h3 style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; margin-bottom: 10px; color: var(--white-90);">engx platform start</h3>
+        <p class="body-sm">Resets fail counts, queues all registered services, starts them in dependency order via engxa agent. Rule 12: never start without reset.</p>
+        <div class="step-cmd">engx platform start</div>
+      </div>
+
+      <div class="glass step-card reveal" style="padding: 28px;">
+        <div class="step-num eyebrow" style="margin-bottom: 16px;">04 — BUILD</div>
+        <h3 style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; margin-bottom: 10px; color: var(--white-90);">Forge with preflight</h3>
+        <p class="body-sm">Forge pre-flights against Atlas's verified graph before executing. Every command gets a trace ID. Execution history is queryable. Cron and event triggers fire automatically.</p>
+        <div class="step-cmd">engx build my-api --path ./my-api</div>
+      </div>
+
+      <div class="glass step-card reveal reveal-delay-1" style="padding: 28px;">
+        <div class="step-num eyebrow" style="margin-bottom: 16px;">05 — OBSERVE</div>
+        <h3 style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; margin-bottom: 10px; color: var(--white-90);">Five observers</h3>
+        <p class="body-sm">Metrics, Navigator, Guardian, Observer, Sentinel — all consume the Nexus SSE stream continuously. Strictly read-only. Sentinel synthesises health with AI reasoning on demand.</p>
+        <div class="step-cmd">engx doctor</div>
+      </div>
+
+      <div class="glass step-card reveal reveal-delay-2" style="padding: 28px;">
+        <div class="step-num eyebrow" style="margin-bottom: 16px;">06 — RECOVER</div>
+        <h3 style="font-family: var(--font-mono); font-size: 15px; font-weight: 700; margin-bottom: 10px; color: var(--white-90);">Sentinel Actuator</h3>
+        <p class="body-sm">Detects services stuck in maintenance. Resets and restarts automatically — 5-min cooldown, 3 attempts per hour. Raises a Guardian finding and stops acting if limit is hit.</p>
+        <div class="step-cmd">engx services reset &lt;id&gt;</div>
+      </div>
+
+    </div>
+
+    <!-- Terminal -->
+    <div class="terminal reveal">
+      <div class="term-bar">
+        <div class="term-dot r"></div>
+        <div class="term-dot y"></div>
+        <div class="term-dot g"></div>
+        <span class="term-label">engx — typical dev session</span>
+      </div>
+      <div class="term-body">
+        <div><span class="t-prompt">$ </span><span class="t-cmd">engx doctor</span></div>
+        <div><span class="t-muted">  ✓ nexus      reachable  :8080</span></div>
+        <div><span class="t-muted">  ✓ atlas      reachable  :8081</span></div>
+        <div><span class="t-muted">  ✓ forge      reachable  :8082</span></div>
+        <div><span class="t-muted">  ✓ db-integrity ok · binary-versions matched · port-conflicts none</span></div>
+        <div>&nbsp;</div>
+        <div><span class="t-prompt">$ </span><span class="t-cmd">engx init --register</span></div>
+        <div><span class="t-success">  ✓ detected:  go / platform-daemon → cmd/engxd/</span></div>
+        <div><span class="t-success">  ✓ .nexus.yaml written</span></div>
+        <div><span class="t-success">  ✓ registered: nexus (go / platform-daemon)</span></div>
+        <div>&nbsp;</div>
+        <div><span class="t-prompt">$ </span><span class="t-cmd">engx platform start</span></div>
+        <div><span class="t-muted">  resetting fail counts for 8 services…</span></div>
+        <div><span class="t-success">  ✓ nexus · atlas · forge · metrics · navigator · guardian · observer · sentinel</span></div>
+        <div>&nbsp;</div>
+        <div><span class="t-prompt">$ </span><span class="t-cmd">engx build my-api --path ./my-api</span></div>
+        <div><span class="t-muted">  → preflight: atlas graph ok (8 verified services)</span></div>
+        <div><span class="t-success">  ✓ build complete  trace=4a2f1c9b  duration=1.3s</span></div>
+        <div>&nbsp;</div>
+        <div><span class="t-prompt">$ </span><span class="t-cmd">engx upgrade</span></div>
+        <div><span class="t-muted">  → resolving latest release from github…</span></div>
+        <div><span class="t-muted">  → verifying SHA256…</span></div>
+        <div><span class="t-muted">  → preflight: engx doctor exit 0</span></div>
+        <div><span class="t-success">  ✓ upgraded to v1.6.1<span class="cursor"></span></span></div>
+      </div>
+    </div>
+
+  </div>
+</section>

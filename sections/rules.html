@@ -1,0 +1,62 @@
+<section class="section section-alt" id="rules">
+  <div class="container">
+
+    <div class="section-header reveal">
+      <p class="eyebrow">// twelve rules</p>
+      <h2 class="display-md">Hard rules. <span class="text-gradient">Never violated.</span></h2>
+      <p class="lead">These are not guidelines. Any violation is a design failure — not a shortcut.</p>
+    </div>
+
+    <div class="rules-grid reveal">
+      <div class="rule-item glass">
+        <span class="rule-n eyebrow">01</span>
+        <span class="rule-text body-sm">Nexus is the only canonical project registry and filesystem observer</span>
+      </div>
+      <div class="rule-item glass">
+        <span class="rule-n eyebrow">02</span>
+        <span class="rule-text body-sm">Import Canon identity constants only — never redefine <code>ServiceTokenHeader</code> or <code>TraceIDHeader</code></span>
+      </div>
+      <div class="rule-item glass">
+        <span class="rule-n eyebrow">03</span>
+        <span class="rule-text body-sm">HTTP/JSON on 127.0.0.1 only — no gRPC, no shared memory, no message queues</span>
+      </div>
+      <div class="rule-item glass">
+        <span class="rule-n eyebrow">04</span>
+        <span class="rule-text body-sm">All Forge input becomes a Command object before the executor sees it</span>
+      </div>
+      <div class="rule-item glass">
+        <span class="rule-n eyebrow">05</span>
+        <span class="rule-text body-sm">Forge instructs Nexus via <code>POST /projects/:id/start|stop</code> only</span>
+      </div>
+      <div class="rule-item glass">
+        <span class="rule-n eyebrow">06</span>
+        <span class="rule-text body-sm">All inter-service calls carry <code>X-Service-Token</code> — <code>/health</code> is always exempt</span>
+      </div>
+      <div class="rule-item glass">
+        <span class="rule-n eyebrow">07</span>
+        <span class="rule-text body-sm">Observer services (:8083–:8087) are strictly read-only — never call write endpoints</span>
+      </div>
+      <div class="rule-item glass">
+        <span class="rule-n eyebrow">08</span>
+        <span class="rule-text body-sm">Sentinel AI called only on explicit <code>GET /insights/explain</code> — never on polling</span>
+      </div>
+      <div class="rule-item glass">
+        <span class="rule-n eyebrow">09</span>
+        <span class="rule-text body-sm">ADR-first — any new capability requires an ADR committed before implementation</span>
+      </div>
+      <div class="rule-item glass">
+        <span class="rule-n eyebrow">10</span>
+        <span class="rule-text body-sm">Capability duplication is a design failure — check capability matrix before building</span>
+      </div>
+      <div class="rule-item glass">
+        <span class="rule-n eyebrow">11</span>
+        <span class="rule-text body-sm"><code>engx register</code> auto-registers project + service from <code>.nexus.yaml</code> runtime section</span>
+      </div>
+      <div class="rule-item glass">
+        <span class="rule-n eyebrow">12</span>
+        <span class="rule-text body-sm"><code>engx platform start</code> resets fail counts before queuing — never start without reset</span>
+      </div>
+    </div>
+
+  </div>
+</section>

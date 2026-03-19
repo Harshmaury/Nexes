@@ -1,0 +1,113 @@
+<section class="section section-alt" id="cli">
+  <div class="container">
+
+    <div class="section-header reveal">
+      <p class="eyebrow">// cli reference</p>
+      <h2 class="display-md">One CLI. <span class="text-gradient">Everything under control.</span></h2>
+      <p class="lead">engx is how you talk to the platform. All commands target engxd at 127.0.0.1:8080 or the appropriate service port.</p>
+    </div>
+
+    <!-- Three binaries -->
+    <div class="grid-3 reveal" style="margin-bottom: 40px;">
+      <div class="glass" style="padding: 22px 24px;">
+        <span class="badge badge-orange" style="margin-bottom: 10px; display: inline-block;">daemon</span>
+        <p style="font-family: var(--font-mono); font-size: 18px; font-weight: 700; margin-bottom: 6px;">engxd</p>
+        <p class="body-sm">Background daemon at <code>~/bin/engxd</code>. Registered as a user service after <code>engx platform install</code>. Starts automatically at login.</p>
+      </div>
+      <div class="glass" style="padding: 22px 24px;">
+        <span class="badge badge-green" style="margin-bottom: 10px; display: inline-block;">cli</span>
+        <p style="font-family: var(--font-mono); font-size: 18px; font-weight: 700; margin-bottom: 6px;">engx</p>
+        <p class="body-sm">How you talk to the platform. All subcommands target engxd at <code>127.0.0.1:8080</code> or the appropriate service port.</p>
+      </div>
+      <div class="glass" style="padding: 22px 24px;">
+        <span class="badge badge-blue" style="margin-bottom: 10px; display: inline-block;">agent</span>
+        <p style="font-family: var(--font-mono); font-size: 18px; font-weight: 700; margin-bottom: 6px;">engxa</p>
+        <p class="body-sm">The local agent. Bridges CLI commands to service lifecycle. Connects with <code>local-agent-token</code> in dev mode.</p>
+      </div>
+    </div>
+
+    <!-- Filterable command table -->
+    <div class="glass reveal" style="overflow: hidden; border-radius: var(--radius-lg);">
+      <div class="cli-search-bar">
+        <span class="t-prompt" style="font-family: var(--font-mono); font-size: 13px; color: var(--orange-400);">$</span>
+        <input
+          class="cli-search-input"
+          type="text"
+          id="cli-search"
+          placeholder="search commands…"
+          oninput="filterCli()"
+          aria-label="Search CLI commands"
+        >
+        <span class="mono-sm" id="cli-count" style="color: var(--white-30); white-space: nowrap;">14 commands</span>
+      </div>
+
+      <table class="cli-table" id="cli-table" role="table">
+        <thead>
+          <tr>
+            <th style="width: 280px;">Command</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="cli-cmd">engx doctor</td>
+            <td class="cli-desc">Full platform health — services, DB integrity, port conflicts, binary version, token age. Start every session here.</td>
+          </tr>
+          <tr>
+            <td class="cli-cmd">engx init [path] <span class="badge badge-orange" style="font-size:9px;">new</span></td>
+            <td class="cli-desc">Detect language and entry point, generate <code>.nexus.yaml</code>. <code>--register</code> goes from zero to registered in one command. <code>--dry-run</code> prints without writing.</td>
+          </tr>
+          <tr>
+            <td class="cli-cmd">engx register &lt;path&gt;</td>
+            <td class="cli-desc">Register a project with Nexus. Reads <code>.nexus.yaml</code>. Auto-registers the runtime service.</td>
+          </tr>
+          <tr>
+            <td class="cli-cmd">engx platform start</td>
+            <td class="cli-desc">Reset fail counts, then queue and start all registered services. Rule 12: never start without reset.</td>
+          </tr>
+          <tr>
+            <td class="cli-cmd">engx platform status</td>
+            <td class="cli-desc">Show running / stopped / maintenance state for every registered service.</td>
+          </tr>
+          <tr>
+            <td class="cli-cmd">engx platform install <span class="badge badge-orange" style="font-size:9px;">new</span></td>
+            <td class="cli-desc">Register engxd as launchd (macOS) or systemd (Linux) user service. Idempotent. No root required.</td>
+          </tr>
+          <tr>
+            <td class="cli-cmd">engx platform log</td>
+            <td class="cli-desc">Tail the system service log at <code>~/.nexus/logs/engxd.log</code>.</td>
+          </tr>
+          <tr>
+            <td class="cli-cmd">engx build &lt;proj&gt;</td>
+            <td class="cli-desc">Build via Forge. Runs Atlas preflight check first. Returns X-Trace-ID for history correlation.</td>
+          </tr>
+          <tr>
+            <td class="cli-cmd">engx run &lt;proj&gt; --wait</td>
+            <td class="cli-desc">Start a project and block until confirmed running state.</td>
+          </tr>
+          <tr>
+            <td class="cli-cmd">engx check &lt;proj&gt;</td>
+            <td class="cli-desc">Atlas capability check + Guardian policy findings for one project.</td>
+          </tr>
+          <tr>
+            <td class="cli-cmd">engx logs &lt;service-id&gt;</td>
+            <td class="cli-desc">Tail service log output.</td>
+          </tr>
+          <tr>
+            <td class="cli-cmd">engx services reset &lt;id&gt;</td>
+            <td class="cli-desc">Clear maintenance state for a stuck service. Manual override of Sentinel Actuator.</td>
+          </tr>
+          <tr>
+            <td class="cli-cmd">engx events -n 10</td>
+            <td class="cli-desc">Show last N platform events. Supports <code>--since &lt;id&gt;</code> for incremental polling.</td>
+          </tr>
+          <tr>
+            <td class="cli-cmd">engx upgrade <span class="badge badge-orange" style="font-size:9px;">new</span></td>
+            <td class="cli-desc">Fetch latest release, verify SHA256, run <code>engx doctor</code> preflight, atomically swap binaries. <code>--dry-run</code> safe anytime.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</section>

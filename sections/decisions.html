@@ -1,0 +1,150 @@
+<section class="section" id="decisions">
+  <div class="container">
+
+    <div class="section-header reveal">
+      <p class="eyebrow">// architecture decisions</p>
+      <h2 class="display-md">31 ADRs. <span class="text-gradient">Every decision documented.</span></h2>
+      <p class="lead">No capability exists without an ADR first. The platform evolves deliberately — no surprise scope, no duplicate domains.</p>
+    </div>
+
+    <div class="adr-filter-row reveal" role="group" aria-label="Filter ADRs by category">
+      <button class="filter-btn active" onclick="filterAdr('all', this)">All</button>
+      <button class="filter-btn" onclick="filterAdr('foundation', this)">Foundation</button>
+      <button class="filter-btn" onclick="filterAdr('lifecycle', this)">Lifecycle</button>
+      <button class="filter-btn" onclick="filterAdr('governance', this)">Governance</button>
+      <button class="filter-btn" onclick="filterAdr('execution', this)">Execution</button>
+      <button class="filter-btn" onclick="filterAdr('distribution', this)">Distribution</button>
+      <button class="filter-btn" onclick="filterAdr('library', this)">Library</button>
+    </div>
+
+    <div class="grid-3 adr-grid" id="adr-grid">
+
+      <div class="glass adr-card reveal" data-cat="foundation">
+        <p class="adr-num mono-sm">ADR-001 / ADR-002</p>
+        <h4 class="adr-title">Project Registry Authority</h4>
+        <p class="adr-scope body-sm">Nexus is the only canonical registry and filesystem observer. No other service writes project state.</p>
+        <span class="badge badge-dim adr-cat-badge">foundation</span>
+      </div>
+
+      <div class="glass adr-card reveal reveal-delay-1" data-cat="foundation">
+        <p class="adr-num mono-sm">ADR-003 / ADR-015</p>
+        <h4 class="adr-title">Service Communication Protocol</h4>
+        <p class="adr-scope body-sm">HTTP/JSON on 127.0.0.1 only. SSE permitted for read-only event streaming. No gRPC, no shared memory.</p>
+        <span class="badge badge-dim adr-cat-badge">foundation</span>
+      </div>
+
+      <div class="glass adr-card reveal reveal-delay-2" data-cat="execution">
+        <p class="adr-num mono-sm">ADR-004 / ADR-005</p>
+        <h4 class="adr-title">Forge Intent Model</h4>
+        <p class="adr-scope body-sm">All Forge input becomes a Command before the executor. Forge instructs Nexus via POST /projects/:id/start|stop only.</p>
+        <span class="badge badge-orange adr-cat-badge">execution</span>
+      </div>
+
+      <div class="glass adr-card reveal" data-cat="execution">
+        <p class="adr-num mono-sm">ADR-006 / ADR-009 / ADR-010</p>
+        <h4 class="adr-title">Atlas as Context Source</h4>
+        <p class="adr-scope body-sm">Atlas is the sole source of project capability context for Forge. nexus.yaml contract and preflight validation.</p>
+        <span class="badge badge-orange adr-cat-badge">execution</span>
+      </div>
+
+      <div class="glass adr-card reveal reveal-delay-1" data-cat="foundation">
+        <p class="adr-num mono-sm">ADR-008</p>
+        <h4 class="adr-title">Inter-Service Auth</h4>
+        <p class="adr-scope body-sm">Every inter-service call carries X-Service-Token. /health always exempt. Tokens in ~/.nexus/service-tokens.</p>
+        <span class="badge badge-dim adr-cat-badge">foundation</span>
+      </div>
+
+      <div class="glass adr-card reveal reveal-delay-2" data-cat="governance">
+        <p class="adr-num mono-sm">ADR-011 — ADR-014</p>
+        <h4 class="adr-title">Observer Services</h4>
+        <p class="adr-scope body-sm">Metrics, Navigator, Guardian, Observer — read-only SSE consumers on :8083–:8086. Canon headers, trace propagation.</p>
+        <span class="badge badge-purple adr-cat-badge">governance</span>
+      </div>
+
+      <div class="glass adr-card reveal" data-cat="library">
+        <p class="adr-num mono-sm">ADR-016</p>
+        <h4 class="adr-title">Platform Shared Types (Canon)</h4>
+        <p class="adr-scope body-sm">One shared Go module. ServiceTokenHeader, TraceIDHeader, component names. Import from Canon — never redefine.</p>
+        <span class="badge badge-teal adr-cat-badge">library</span>
+      </div>
+
+      <div class="glass adr-card reveal reveal-delay-1" data-cat="governance">
+        <p class="adr-num mono-sm">ADR-017 / ADR-018</p>
+        <h4 class="adr-title">Sentinel Observer</h4>
+        <p class="adr-scope body-sm">AI health synthesis on explicit GET /insights/explain only — never on polling. Phase 2 adds lastEventID mutex.</p>
+        <span class="badge badge-purple adr-cat-badge">governance</span>
+      </div>
+
+      <div class="glass adr-card reveal reveal-delay-2" data-cat="governance">
+        <p class="adr-num mono-sm">ADR-020</p>
+        <h4 class="adr-title">Observer Governance</h4>
+        <p class="adr-scope body-sm">Observers are strictly read-only. Sentinel Actuator is the sole exception — bounded write authority for autonomous recovery.</p>
+        <span class="badge badge-purple adr-cat-badge">governance</span>
+      </div>
+
+      <div class="glass adr-card reveal" data-cat="execution">
+        <p class="adr-num mono-sm">ADR-021</p>
+        <h4 class="adr-title">Forge Execution Snapshot</h4>
+        <p class="adr-scope body-sm">PreflightSnapshot stored with each execution record. GET /history and GET /history/:trace_id endpoints.</p>
+        <span class="badge badge-orange adr-cat-badge">execution</span>
+      </div>
+
+      <div class="glass adr-card reveal reveal-delay-1" data-cat="lifecycle">
+        <p class="adr-num mono-sm">ADR-022 / ADR-023</p>
+        <h4 class="adr-title">Service Registration + Reset</h4>
+        <p class="adr-scope body-sm">engx register auto-registers service from .nexus.yaml runtime. platform start always resets fail counts first.</p>
+        <span class="badge badge-blue adr-cat-badge">lifecycle</span>
+      </div>
+
+      <div class="glass adr-card reveal reveal-delay-2" data-cat="governance">
+        <p class="adr-num mono-sm">ADR-024</p>
+        <h4 class="adr-title">Sentinel Actuator</h4>
+        <p class="adr-scope body-sm">Bounded write authority for autonomous recovery. 5-min cooldown, 3 attempts/hour. Escalates to G-006 finding if exceeded.</p>
+        <span class="badge badge-purple adr-cat-badge">governance</span>
+      </div>
+
+      <div class="glass adr-card reveal" data-cat="distribution">
+        <p class="adr-num mono-sm">ADR-025</p>
+        <h4 class="adr-title">engx init</h4>
+        <p class="adr-scope body-sm">Auto-detects language and entry point. Generates .nexus.yaml. --register flag: zero to registered in one command.</p>
+        <span class="badge badge-green adr-cat-badge">distribution</span>
+      </div>
+
+      <div class="glass adr-card reveal reveal-delay-1" data-cat="distribution">
+        <p class="adr-num mono-sm">ADR-026</p>
+        <h4 class="adr-title">System Service Install</h4>
+        <p class="adr-scope body-sm">engx platform install registers engxd as launchd (macOS) or systemd (Linux) user service. Auto-starts at login. No root.</p>
+        <span class="badge badge-green adr-cat-badge">distribution</span>
+      </div>
+
+      <div class="glass adr-card reveal reveal-delay-2" data-cat="execution">
+        <p class="adr-num mono-sm">ADR-027</p>
+        <h4 class="adr-title">Forge Cron Triggers</h4>
+        <p class="adr-scope body-sm">CronScheduler alongside event triggers. Shared semaphore. Minimum 1-minute interval. @every, @hourly, @daily.</p>
+        <span class="badge badge-orange adr-cat-badge">execution</span>
+      </div>
+
+      <div class="glass adr-card reveal" data-cat="distribution">
+        <p class="adr-num mono-sm">ADR-028 / ADR-030 / ADR-031</p>
+        <h4 class="adr-title">Release Pipeline</h4>
+        <p class="adr-scope body-sm">goreleaser signed tarballs. engx upgrade: SHA256 verify + doctor preflight + atomic swap. install.sh for zero-to-running onboarding.</p>
+        <span class="badge badge-green adr-cat-badge">distribution</span>
+      </div>
+
+      <div class="glass adr-card reveal reveal-delay-1" data-cat="distribution">
+        <p class="adr-num mono-sm">ADR-029</p>
+        <h4 class="adr-title">doctor Extended Checks</h4>
+        <p class="adr-scope body-sm">db-integrity, port-conflicts, binary-versions, nexus-perms, token-age. Five local checks gate engx upgrade preflight.</p>
+        <span class="badge badge-green adr-cat-badge">distribution</span>
+      </div>
+
+      <div class="glass adr-card reveal reveal-delay-2" data-cat="lifecycle">
+        <p class="adr-num mono-sm">ADR-019</p>
+        <h4 class="adr-title">ZP Packaging Tool</h4>
+        <p class="adr-scope body-sm">Builds delivery ZIPs from nexus.yaml. Enforces naming: project-phase-what-YYYYMMDD-HHMM.zip. Extracts relative to project root.</p>
+        <span class="badge badge-blue adr-cat-badge">lifecycle</span>
+      </div>
+
+    </div>
+  </div>
+</section>
